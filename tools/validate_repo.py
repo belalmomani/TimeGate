@@ -20,14 +20,14 @@ try:
 except Exception as e: print("note: tag check skipped:", e)
 
 builders = set(re.findall(r'\["(\w+)"\]\s*=\s*\w+\.Build', (root/"Assets/Scripts/World/WorldFactory.cs").read_text()))
-siteids = set()
+siteids = {}
 for p in sorted((root/"Assets/Resources/Packs").glob("*.json")):
     d = json.loads(p.read_text(encoding="utf-8"))
     for k in ("id","packVersion","countryCode","country","civilization","status","sites"):
         if k not in d: err(f"{p.name}: missing {k}")
     for s in d.get("sites",[]):
-        if s["id"] in siteids: err(f"duplicate site id {s['id']}")
-        siteids.add(s["id"])
+        if s["id"] in siteids: err(f"duplicate site id {s['id']} in {p.name} and {siteids[s['id']]}")
+        siteids[s["id"]] = p.name
         if d["status"]=="playable" and s.get("playable"):
             if s.get("worldBuilder") not in builders: err(f"{p.name}:{s['id']} playable but world builder '{s.get('worldBuilder')}' not registered")
             if not s.get("references"): err(f"{p.name}:{s['id']} playable site without references")
@@ -57,6 +57,47 @@ for f in (root/"Assets").rglob("*.cs"):
     t = re.sub(r"'(\\.|[^'\\])'", '', f.read_text(encoding="utf-8")); t = re.sub(r'"(\\.|[^"\\])*"|//[^\n]*', '', t)
     for a,b in ("{}","()","[]"):
         if t.count(a)!=t.count(b): err(f"{f.relative_to(root)}: unbalanced {a}{b} ({t.count(a)} vs {t.count(b)})")
+
+
+# ---------------- Godot project checks ----------------
+gd = root/"godot"
+if gd.exists():
+    import filecmp
+    proj = (gd/"project.godot").read_text()
+    for m in re.finditer(r'="\*?(res://[^"]+)"', proj):
+        if not (gd/m.group(1)[6:]).exists(): err(f"project.godot references missing {m.group(1)}")
+    GENERATED = {"res://data/runtime_config.json"}
+    for f in list(gd.rglob("*.gd"))+list(gd.rglob("*.tscn"))+[gd/"project.godot", gd/"export_presets.cfg"]:
+        txt = f.read_text(encoding="utf-8")
+        for m in re.finditer(r'res://[A-Za-z0-9_./\-]+', txt):
+            ref = m.group(0).rstrip('./')
+            if ref in GENERATED or "%" in ref: continue
+            if not (gd/ref[6:]).exists(): err(f"{f.relative_to(root)}: missing resource {ref}")
+        if f.suffix == ".gd":
+            if "\t" in txt: err(f"{f.relative_to(root)}: contains TAB characters (use 4 spaces)")
+            code = re.sub(r"'(\\.|[^'\\])'", '', txt); code = re.sub(r'"(\\.|[^"\\\n])*"|#[^\n]*', '', code)
+            for a,b in ("()","[]","{}"):
+                if code.count(a)!=code.count(b): err(f"{f.relative_to(root)}: unbalanced {a}{b} ({code.count(a)} vs {code.count(b)})")
+            for i,l in enumerate(txt.splitlines(),1):
+                ind = len(l)-len(l.lstrip(' '))
+                if l.strip() and ind % 4: err(f"{f.relative_to(root)}:{i}: indent not a multiple of 4")
+    # packs must be identical to the Unity copy, and indexed
+    unity_packs = root/"Assets/Resources/Packs"; gpacks = gd/"data/packs"
+    names = sorted(p.stem for p in gpacks.glob("*.json") if p.stem != "pack_index")
+    idx = json.loads((gpacks/"pack_index.json").read_text())
+    if sorted(idx) != names: err("godot pack_index.json does not match the pack files")
+    for n in names:
+        if not (unity_packs/(n+".json")).exists() or not filecmp.cmp(unity_packs/(n+".json"), gpacks/(n+".json"), shallow=False):
+            err(f"godot pack {n}.json differs from Assets/Resources/Packs")
+    wf = (gd/"scripts/world_factory.gd").read_text()
+    gbuilders = set(re.findall(r'"(\w+_v\d+)"', wf))
+    for p in sorted(gpacks.glob("*.json")):
+        if p.stem == "pack_index": continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        for s in d.get("sites",[]):
+            if d["status"]=="playable" and s.get("playable") and s.get("worldBuilder") not in gbuilders:
+                err(f"godot: {p.name}:{s['id']} world builder '{s.get('worldBuilder')}' missing in world_factory.gd")
+    if 'package/unique_name="com.timegate.timetravel"' not in (gd/"export_presets.cfg").read_text(): err("export_presets.cfg package name must be com.timegate.timetravel")
 
 if errs:
     print("VALIDATION FAILED"); [print(" -",e) for e in errs]; sys.exit(1)

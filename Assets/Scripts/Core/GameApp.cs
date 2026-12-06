@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Linq;
 using UnityEngine;
 using TimeGate.Data;
 using TimeGate.Dialogue;
@@ -45,7 +44,7 @@ namespace TimeGate.Core
 
         void ShowGate()
         {
-            state = State.Gate; nearPoi = null; flight.enabled = false;
+            state = State.Gate; nearPoi = null; nearNpc = null; flight.enabled = false;
             if (world != null) Destroy(world.root); world = null; if (spirit != null) Destroy(spirit.gameObject); spirit = null;
             if (gateRoom != null) Destroy(gateRoom); gateRoom = GateRoom.Build(out dice);
             cam.clearFlags = CameraClearFlags.SolidColor; cam.transform.SetPositionAndRotation(new Vector3(0, 3f, -12f), Quaternion.LookRotation(new Vector3(0, 4.5f, 3f) - new Vector3(0, 3f, -12f)));
@@ -57,7 +56,7 @@ namespace TimeGate.Core
         {
             if (state == State.Gate) { cam.transform.position = new Vector3(Mathf.Sin(Time.time * 0.25f) * 1.2f, 3f + Mathf.Sin(Time.time * 0.17f) * 0.3f, -12f); return; }
             if (state != State.Flying || spirit == null) return;
-            // nearest POI
+            // nearest interactable (landmark or character)
             nearPoi = null; nearNpc = null; float best = float.MaxValue; string label = null;
             foreach (var p in world.pois) { float d = Vector3.Distance(spirit.transform.position, p.pos); if (d <= p.def.radius && d < best) { best = d; nearPoi = p; label = Loc.Pick(p.def.name); } }
             foreach (var n in world.npcs) { float d = Vector3.Distance(spirit.transform.position, n.t.position); if (d <= n.def.radius && d < best) { best = d; nearNpc = n; nearPoi = null; label = Loc.Pick(n.def.name); } }

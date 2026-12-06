@@ -1,0 +1,2 @@
+Packs are shared with the Unity project: godot/data/packs/*.json must stay identical to Assets/Resources/Packs/*.json
+(tools/validate_repo.py checks this). After adding a pack, add its file name to data/packs/pack_index.json.

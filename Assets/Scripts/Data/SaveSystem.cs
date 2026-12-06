@@ -74,6 +74,7 @@ namespace TimeGate.Data
             if (Data.visits.Count > 200) Data.visits.RemoveAt(0);
             Data.lastSiteId = siteId; Save();
         }
+
         /// Conflict policy: union of progress (nothing is ever lost); settings come from whichever side was saved last.
         public void MergeFrom(SaveData r)
         {

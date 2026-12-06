@@ -1,0 +1,89 @@
+name: Build Android (Godot)
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2
+  # If this image tag does not exist yet, use the newest tag listed at https://hub.docker.com/r/barichello/godot-ci/tags
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/validate_repo.py
+
+  android:
+    needs: validate
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Godot templates and editor settings
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Write runtime config (public values only, never committed)
+        env:
+          AI_PROXY_URL: ${{ secrets.AI_PROXY_URL }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          g = os.environ.get
+          cfg = {"aiProxyUrl": g("AI_PROXY_URL",""), "firebaseApiKey": g("FIREBASE_API_KEY",""), "firebaseProjectId": g("FIREBASE_PROJECT_ID",""), "supabaseUrl": g("SUPABASE_URL",""), "supabaseAnonKey": g("SUPABASE_ANON_KEY","")}
+          json.dump(cfg, open("godot/data/runtime_config.json", "w"))
+          PY
+      - name: Apply version from version.json
+        run: |
+          CODE=$(python3 -c "import json;print(json.load(open('version.json'))['versionCode'])")
+          NAME=$(python3 -c "import json;print(json.load(open('version.json'))['versionName'])")
+          sed -i "s/^version\/code=.*/version\/code=${CODE}/; s/^version\/name=.*/version\/name=\"${NAME}\"/" godot/export_presets.cfg
+          sed -i "s/^config\/version=.*/config\/version=\"${NAME}\"/" godot/project.godot
+      - name: Import assets
+        run: |
+          cd godot
+          godot --headless --verbose --import || true
+      - name: Export APK (signed with your release key when secrets exist, otherwise debug key)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_USER: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          mkdir -v -p build/android
+          OUT="$(pwd)/build/android/TimeGate.apk"
+          cd godot
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 --decode > /root/release.keystore
+            sed -i "s@^keystore/release=.*@keystore/release=\"/root/release.keystore\"@; s@^keystore/release_user=.*@keystore/release_user=\"${KS_USER}\"@; s@^keystore/release_password=.*@keystore/release_password=\"${KS_PASS}\"@" export_presets.cfg
+            godot --headless --verbose --export-release "Android" "$OUT"
+          else
+            echo "::warning::No release keystore secrets; exporting a DEBUG-signed APK (cannot be used for store updates)."
+            godot --headless --verbose --export-debug "Android" "$OUT"
+          fi
+      - name: Verify APK exists and is non-empty
+        run: |
+          test -s build/android/TimeGate.apk && ls -l build/android/TimeGate.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TimeGate-apk
+          path: build/android/TimeGate.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: android
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: TimeGate-apk, path: dist }
+      - uses: softprops/action-gh-release@v2
+        with: { files: dist/*.apk }

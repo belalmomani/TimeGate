@@ -40,7 +40,7 @@ namespace TimeGate.World
             var T = root.transform;
             // Hadrian's Arch (z = -150): three passages approximated by pillars + lintels
             foreach (float px in new[] { -18f, -12f, -5.5f, 5.5f, 12f, 18f })
-            { float h = Mathf.Abs(px) < 8 ? 16f : 11f; Fx.Prim(PrimitiveType.Cube, T, new Vector3(px, h / 2f, -150f), new Vector3(3.2f, h, 3.4f), lime, "ArchPillar"); }
+            { float ph = Mathf.Abs(px) < 8 ? 16f : 11f; Fx.Prim(PrimitiveType.Cube, T, new Vector3(px, ph / 2f, -150f), new Vector3(3.2f, ph, 3.4f), lime, "ArchPillar"); }
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(0, 17.2f, -150f), new Vector3(14.5f, 3f, 3.4f), lime, "ArchLintel");
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(-15f, 11.8f, -150f), new Vector3(12f, 1.8f, 3.4f), lime, "ArchLintelL");
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(15f, 11.8f, -150f), new Vector3(12f, 1.8f, 3.4f), lime, "ArchLintelR");
@@ -52,7 +52,7 @@ namespace TimeGate.World
 
             // Cardo: paved street z = -45 .. 150 with two rows of columns
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(0, 0.15f, 52.5f), new Vector3(12f, 0.2f, 195f), paving, "Cardo", false);
-            for (float z = -45f; z <= 150f; z += 8f) { Column(T, lime, new Vector3(-7f, 0, z), 8f); Column(T, lime, new Vector3(7f, 0, z), 8f); }
+            for (float cz2 = -45f; cz2 <= 150f; cz2 += 8f) { Column(T, lime, new Vector3(-7f, 0, cz2), 8f); Column(T, lime, new Vector3(7f, 0, cz2), 8f); }
 
             // Temple of Artemis (z ~ 190): podium, 6 front columns, cella, pediment block
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(0, 1.25f, 190f), new Vector3(30f, 2.5f, 36f), lime, "TemplePodium");

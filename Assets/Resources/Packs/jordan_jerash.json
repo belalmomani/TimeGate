@@ -22,6 +22,10 @@
     "ar": "جرش القديمة",
     "en": "Ancient Jerash (Gerasa)"
    },
+   "region": {
+    "ar": "جرش",
+    "en": "Jerash"
+   },
    "siteType": "ancient_city",
    "summary": {
     "ar": "جرش (جراسا قديمًا) مدينة يونانية-رومانية في شمال الأردن، ازدهرت في العصر الروماني وعُرفت بشارعها المعمّد وساحاتها ومعابدها.",
@@ -123,11 +127,7 @@
      "retrieved": "",
      "verified": false
     }
-   ],
-   "region": {
-    "ar": "جرش",
-    "en": "Jerash"
-   }
+   ]
   },
   {
    "id": "rasoun_roman_tombs",

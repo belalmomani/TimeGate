@@ -1,5 +1,5 @@
 {
- "id": "jo_roman_v0",
+ "id": "jo_amman_v0",
  "packVersion": "0.0.0",
  "minAppVersion": "0.1.0",
  "countryCode": "JO",
@@ -8,21 +8,21 @@
   "en": "Jordan"
  },
  "civilization": {
-  "ar": "الرومان",
-  "en": "Romans"
+  "ar": "حضارات متعاقبة",
+  "en": "Successive civilizations"
  },
- "yearFrom": -63,
- "yearTo": 400,
+ "yearFrom": -1000,
+ "yearTo": 700,
  "periodConfidence": "approximate",
  "status": "planned",
  "sites": [
   {
-   "id": "jerash",
+   "id": "amman_citadel",
    "name": {
-    "ar": "جرش القديمة",
-    "en": "Ancient Jerash"
+    "ar": "جبل القلعة – عمّان",
+    "en": "Amman Citadel"
    },
-   "siteType": "ancient_city",
+   "siteType": "citadel",
    "summary": {
     "ar": "قيد التطوير: لم تُجهَّز أصول هذا الموقع بعد.",
     "en": "In development: this site's assets are not prepared yet."
@@ -32,6 +32,7 @@
    "worldBuilder": "",
    "pois": [],
    "quests": [],
+   "characters": [],
    "references": []
   }
  ]

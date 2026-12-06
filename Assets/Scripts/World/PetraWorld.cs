@@ -43,19 +43,19 @@ namespace TimeGate.World
             var mat = Fx.Lit(Color.white, sand); mat.mainTextureScale = new Vector2(1, 1);
             var tgo = new GameObject("Terrain"); tgo.transform.SetParent(root.transform);
             var mesh = new Mesh { name = "PetraTerrain" };
-            var v = new Vector3[(N + 1) * (N + 1)]; var uv = new Vector2[v.Length]; var tri = new int[N * N * 6];
+            var verts = new Vector3[(N + 1) * (N + 1)]; var uvs = new Vector2[verts.Length]; var tris = new int[N * N * 6];
             for (int zi = 0; zi <= N; zi++) for (int xi = 0; xi <= N; xi++)
             {
-                float x = (xi / (float)N - 0.5f) * SizeX, z = (zi / (float)N - 0.5f) * SizeZ; int i = zi * (N + 1) + xi;
-                v[i] = new Vector3(x, Height(x, z), z); uv[i] = new Vector2(x / 14f, z / 14f);
+                float x = (xi / (float)N - 0.5f) * SizeX, z = (zi / (float)N - 0.5f) * SizeZ; int k = zi * (N + 1) + xi;
+                verts[k] = new Vector3(x, Height(x, z), z); uvs[k] = new Vector2(x / 14f, z / 14f);
             }
-            int t = 0;
+            int ti = 0;
             for (int zi = 0; zi < N; zi++) for (int xi = 0; xi < N; xi++)
             {
                 int a = zi * (N + 1) + xi, b = a + 1, c = a + N + 1, d = c + 1;
-                tri[t++] = a; tri[t++] = c; tri[t++] = d; tri[t++] = a; tri[t++] = d; tri[t++] = b;
+                tris[ti++] = a; tris[ti++] = c; tris[ti++] = d; tris[ti++] = a; tris[ti++] = d; tris[ti++] = b;
             }
-            mesh.vertices = v; mesh.uv = uv; mesh.triangles = tri; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            mesh.vertices = verts; mesh.uv = uvs; mesh.triangles = tris; mesh.RecalculateNormals(); mesh.RecalculateBounds();
             tgo.AddComponent<MeshFilter>().sharedMesh = mesh; tgo.AddComponent<MeshRenderer>().sharedMaterial = mat;
             tgo.AddComponent<MeshCollider>().sharedMesh = mesh;
 
@@ -63,11 +63,11 @@ namespace TimeGate.World
             var rng = new System.Random(1985); var rockMat = Fx.Lit(Color.white, Fx.Sandstone(new Color(0.6f, 0.36f, 0.26f), new Color(0.82f, 0.56f, 0.4f), 3));
             for (int i = 0; i < 60; i++)
             {
-                float z = Mathf.Lerp(-170f, 120f, (float)rng.NextDouble()); float side = rng.NextDouble() < .5 ? -1f : 1f;
-                float x = CenterX(z) + side * (4.2f + (float)rng.NextDouble() * 1.2f);
+                float rz = Mathf.Lerp(-170f, 120f, (float)rng.NextDouble()); float side = rng.NextDouble() < .5 ? -1f : 1f;
+                float rx = CenterX(rz) + side * (4.2f + (float)rng.NextDouble() * 1.2f);
                 float s = 0.8f + (float)rng.NextDouble() * 1.8f;
-                var r = Fx.Prim(PrimitiveType.Sphere, root.transform, new Vector3(x, Height(x, z) + s * 0.3f, z), new Vector3(s * 1.3f, s, s * 1.1f), rockMat, "Rock");
-                r.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
+                var rock = Fx.Prim(PrimitiveType.Sphere, root.transform, new Vector3(rx, Height(rx, rz) + s * 0.3f, rz), new Vector3(s * 1.3f, s, s * 1.1f), rockMat, "Rock");
+                rock.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
             }
 
             BuildTreasury(root.transform, Height(0, 147f));
@@ -81,10 +81,10 @@ namespace TimeGate.World
             res.bounds = new Bounds(new Vector3(0, 55, 0), new Vector3(SizeX - 4f, 120f, SizeZ - 4f));
             if (site.pois != null) foreach (var p in site.pois) res.pois.Add(new PoiRuntime { def = p, pos = new Vector3(p.x, p.y, p.z) });
             if (site.characters != null)
-                foreach (var c in site.characters)
+                foreach (var ch in site.characters)
                 {
-                    var npcTf = NpcBuilder.Build(c, new Vector3(c.x, Height(c.x, c.z), c.z), root.transform);
-                    res.npcs.Add(new NpcRuntime { def = c, t = npcTf });
+                    var npcTf = NpcBuilder.Build(ch, new Vector3(ch.x, Height(ch.x, ch.z), ch.z), root.transform);
+                    res.npcs.Add(new NpcRuntime { def = ch, t = npcTf });
                 }
             return res;
         }
@@ -105,12 +105,12 @@ namespace TimeGate.World
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(0, 15f, -0.2f), new Vector3(23, 2.6f, 3.4f), m, "Entablature");
             Fx.Prim(PrimitiveType.Cube, T, new Vector3(0, 3.6f, -0.05f), new Vector3(3.4f, 7.2f, 0.5f), dark, "Doorway", false);
             Fx.Prim(PrimitiveType.Cylinder, T, new Vector3(0, 24f, 0.6f), new Vector3(8f, 5.5f, 8f), m, "Tholos");
-            var dome = Fx.Prim(PrimitiveType.Sphere, T, new Vector3(0, 29.8f, 0.6f), new Vector3(8.2f, 3.6f, 8.2f), m, "TholosRoof");
+            Fx.Prim(PrimitiveType.Sphere, T, new Vector3(0, 29.8f, 0.6f), new Vector3(8.2f, 3.6f, 8.2f), m, "TholosRoof");
             Fx.Prim(PrimitiveType.Sphere, T, new Vector3(0, 32.5f, 0.6f), new Vector3(1.2f, 1.6f, 1.2f), m, "Urn");
-            var l = Fx.Prim(PrimitiveType.Cube, T, new Vector3(-7.8f, 21.5f, 0.2f), new Vector3(10.5f, 1.4f, 3f), m, "HalfPedimentL"); l.transform.localRotation = Quaternion.Euler(0, 0, 13);
-            var r = Fx.Prim(PrimitiveType.Cube, T, new Vector3(7.8f, 21.5f, 0.2f), new Vector3(10.5f, 1.4f, 3f), m, "HalfPedimentR"); r.transform.localRotation = Quaternion.Euler(0, 0, -13);
-            foreach (float x in new[] { -9.5f, -6f, 6f, 9.5f })
-                Fx.Prim(PrimitiveType.Cylinder, T, new Vector3(x, 19f, 0f), new Vector3(1.3f, 3.2f, 1.3f), m, "UpperColumn");
+            var pl = Fx.Prim(PrimitiveType.Cube, T, new Vector3(-7.8f, 21.5f, 0.2f), new Vector3(10.5f, 1.4f, 3f), m, "HalfPedimentL"); pl.transform.localRotation = Quaternion.Euler(0, 0, 13);
+            var pr = Fx.Prim(PrimitiveType.Cube, T, new Vector3(7.8f, 21.5f, 0.2f), new Vector3(10.5f, 1.4f, 3f), m, "HalfPedimentR"); pr.transform.localRotation = Quaternion.Euler(0, 0, -13);
+            foreach (float ux in new[] { -9.5f, -6f, 6f, 9.5f })
+                Fx.Prim(PrimitiveType.Cylinder, T, new Vector3(ux, 19f, 0f), new Vector3(1.3f, 3.2f, 1.3f), m, "UpperColumn");
         }
 
         internal static AudioClip MakeWind()

@@ -1,0 +1,6 @@
+.godot/
+*.translation
+export_credentials.cfg
+*.keystore
+*.jks
+data/runtime_config.json

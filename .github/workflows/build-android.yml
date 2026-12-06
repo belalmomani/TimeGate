@@ -1,7 +1,5 @@
-name: Build Android (TimeGate)
+name: Build Android (Unity - archived, manual only)
 on:
-  push: { branches: [main], tags: ['v*'] }
-  pull_request:
   workflow_dispatch:
 jobs:
   validate:

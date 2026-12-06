@@ -76,9 +76,7 @@ namespace TimeGate.World
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.12f, 0.16f, 0.24f);
             var stone = Fx.Lit(Color.white, Fx.Sandstone(new Color(0.16f, 0.17f, 0.2f), new Color(0.32f, 0.33f, 0.38f), 11), 0.1f);
             var gold = Fx.Lit(Palette.Gold, null, 0.6f);
-            // floor
             Fx.Prim(PrimitiveType.Cube, root.transform, new Vector3(0, -0.5f, 0), new Vector3(60, 1, 60), stone, "Floor");
-            // ring of blocks
             var ring = new GameObject("Ring"); ring.transform.SetParent(root.transform, false); ring.transform.localPosition = new Vector3(0, 5.2f, 3f);
             const int count = 30; const float R = 4.6f;
             for (int i = 0; i < count; i++)
@@ -87,10 +85,8 @@ namespace TimeGate.World
                 var b = Fx.Prim(PrimitiveType.Cube, ring.transform, p, new Vector3(1.5f, 1.35f, 1.4f), (i % 5 == 0) ? gold : stone, "Block");
                 b.transform.localRotation = Quaternion.Euler(0, 0, a * Mathf.Rad2Deg + 90f);
             }
-            // pillars
             Fx.Prim(PrimitiveType.Cube, root.transform, new Vector3(-6.4f, 2.6f, 3f), new Vector3(1.8f, 5.2f, 1.8f), stone, "PillarL");
             Fx.Prim(PrimitiveType.Cube, root.transform, new Vector3(6.4f, 2.6f, 3f), new Vector3(1.8f, 5.2f, 1.8f), stone, "PillarR");
-            // portal disc
             var disc = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(disc.GetComponent<Collider>()); disc.name = "Portal";
             disc.transform.SetParent(ring.transform, false); disc.transform.localScale = Vector3.one * 8.6f; disc.transform.localPosition = new Vector3(0, 0, 0.1f);
             disc.GetComponent<Renderer>().sharedMaterial = Fx.Additive(new Color(0.35f, 0.85f, 1f, 0.9f), Fx.Swirl()); disc.AddComponent<Spinner>().speed = 25f;
@@ -98,7 +94,6 @@ namespace TimeGate.World
             var pl = new GameObject("PortalLight").AddComponent<Light>(); pl.transform.SetParent(root.transform, false); pl.transform.position = new Vector3(0, 5.2f, -1f);
             pl.type = LightType.Point; pl.color = Palette.Energy; pl.range = 22; pl.intensity = 3.2f;
             var dl = new GameObject("Dir").AddComponent<Light>(); dl.transform.SetParent(root.transform, false); dl.type = LightType.Directional; dl.color = new Color(0.6f, 0.7f, 1f); dl.intensity = 0.5f; dl.transform.rotation = Quaternion.Euler(35, -20, 0);
-            // dice
             var dgo = new GameObject("Dice"); dgo.transform.SetParent(root.transform, false); dgo.transform.position = new Vector3(0, 1.5f, -2.2f); dgo.transform.localScale = Vector3.one * 1.8f;
             dgo.AddComponent<MeshFilter>().sharedMesh = DiceController.BuildMesh();
             dgo.AddComponent<MeshRenderer>().sharedMaterial = Fx.Lit(Color.white, DiceController.BuildTexture(), 0.4f);

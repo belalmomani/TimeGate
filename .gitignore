@@ -12,5 +12,6 @@ GoogleService-Info.plist
 .env
 *.apk
 *.aab
+keystore.b64
 Assets/Resources/runtime_config.json
 Assets/Resources/runtime_config.json.meta

@@ -98,14 +98,13 @@ namespace TimeGate.UI
         void RandomScreen()
         {
             var p = NewPanel(Loc.T("random"), ShowHome); var result = new VisualElement(); p.Add(result);
-            (PackManifest pack, SiteDef site)? picked = null;
             void Roll()
             {
                 result.Clear();
                 var l = Lbl(Loc.T("rolling"), 40, Palette.Energy, true); result.Add(l);
                 app.RollDice(r =>
                 {
-                    result.Clear(); picked = r;
+                    result.Clear();
                     if (r == null) { result.Add(Lbl(Loc.T("noPlayable"), 32)); return; }
                     var (pk, st) = r.Value;
                     result.Add(Lbl(Loc.Pick(st.name), 46, Palette.Gold, true));
@@ -169,6 +168,7 @@ namespace TimeGate.UI
             bool fav = app.Save.IsFavorite(st.id);
             p.Add(Btn(fav ? Loc.T("unfav") : Loc.T("fav"), () => { app.Save.ToggleFavorite(st.id); SiteDetail(pk, st, back); }, false));
         }
+
         int periodYear = 100;
         static string YearStr(int y) => y < 0 ? (Loc.IsRtl ? (-y) + " ق.م" : (-y) + " BCE") : (Loc.IsRtl ? y + " م" : y + " CE");
         void PeriodScreen()
@@ -381,14 +381,14 @@ namespace TimeGate.UI
                     err => Add(Loc.Pick(c.name), Loc.T("offlineAi"), Palette.Gold)));
             }
             var chips = new VisualElement(); chips.style.flexDirection = Loc.IsRtl ? FlexDirection.RowReverse : FlexDirection.Row; chips.style.flexWrap = Wrap.Wrap; chips.style.marginTop = 8; card.Add(chips);
-            foreach (var t in c.topics) { var q = Loc.Pick(t.question); var chip = SmallBtn(q, () => Ask(q)); chip.style.marginBottom = 6; chips.Add(chip); }
+            foreach (var tp in c.topics) { var tq = Loc.Pick(tp.question); var chip = SmallBtn(tq, () => Ask(tq)); chip.style.marginBottom = 6; chips.Add(chip); }
             var row = new VisualElement(); row.style.flexDirection = Loc.IsRtl ? FlexDirection.RowReverse : FlexDirection.Row; row.style.marginTop = 8; card.Add(row);
             var tf = new TextField(); tf.maxLength = 200; tf.style.flexGrow = 1; tf.style.fontSize = 28; tf.style.color = Palette.Text; tf.style.minHeight = 70;
             if (font != null) tf.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(font));
             tf.style.unityTextGenerator = TextGeneratorType.Advanced;
             row.Add(tf);
             tf.schedule.Execute(() => { var input = tf.Q(className: "unity-base-text-field__input"); if (input != null) { input.style.backgroundColor = new Color(0.05f, 0.12f, 0.2f, 1f); input.style.color = Palette.Text; } });
-            row.Add(SmallBtn(Loc.T("send"), () => { var q = tf.value; tf.value = ""; Ask(q); }));
+            row.Add(SmallBtn(Loc.T("send"), () => { var sendQ = tf.value; tf.value = ""; Ask(sendQ); }));
             card.Add(Btn(Loc.T("close"), () => { popup.RemoveFromHierarchy(); popup = null; onClose(); }));
         }
         public void ShowConsent(Action<bool> result)

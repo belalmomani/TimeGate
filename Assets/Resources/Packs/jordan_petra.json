@@ -81,20 +81,6 @@
      ]
     }
    ],
-   "references": [
-    {
-     "title": "UNESCO World Heritage Centre — Petra",
-     "url": "https://whc.unesco.org/en/list/326",
-     "retrieved": "",
-     "verified": false
-    },
-    {
-     "title": "Encyclopaedia Britannica — Petra",
-     "url": "https://www.britannica.com/place/Petra-ancient-city-Jordan",
-     "retrieved": "",
-     "verified": false
-    }
-   ],
    "characters": [
     {
      "id": "petra_merchant",
@@ -237,6 +223,20 @@
        "confidence": "documented"
       }
      ]
+    }
+   ],
+   "references": [
+    {
+     "title": "UNESCO World Heritage Centre — Petra",
+     "url": "https://whc.unesco.org/en/list/326",
+     "retrieved": "",
+     "verified": false
+    },
+    {
+     "title": "Encyclopaedia Britannica — Petra",
+     "url": "https://www.britannica.com/place/Petra-ancient-city-Jordan",
+     "retrieved": "",
+     "verified": false
     }
    ]
   }

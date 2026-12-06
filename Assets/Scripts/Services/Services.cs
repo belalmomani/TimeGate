@@ -55,16 +55,20 @@ namespace TimeGate.Services
     {
         public static IAdService Ads = new NullAdService();
         public static ICloudSync Cloud = new NullCloudSync();
+        public static IAiGuide Ai = new NullAiGuide();
         public static FirebaseRestSync Firebase;   // null until configured
         public static SupabaseClient Supabase;     // null until configured
-        public static IAiGuide Ai = new NullAiGuide();
         public static void LoadRuntimeConfig()
         {
             var ta = Resources.Load<TextAsset>("runtime_config"); if (ta == null) return;
-            try { var c = JsonUtility.FromJson<RuntimeConfig>(ta.text); if (c == null) return;
+            try
+            {
+                var c = JsonUtility.FromJson<RuntimeConfig>(ta.text);
+                if (c == null) return;
                 if (!string.IsNullOrEmpty(c.aiProxyUrl) && c.aiProxyUrl.StartsWith("https://")) Ai = new AiProxyGuide(c.aiProxyUrl);
                 if (!string.IsNullOrEmpty(c.firebaseApiKey) && !string.IsNullOrEmpty(c.firebaseProjectId)) { Firebase = new FirebaseRestSync(c.firebaseApiKey, c.firebaseProjectId); Cloud = Firebase; }
-                if (!string.IsNullOrEmpty(c.supabaseUrl) && c.supabaseUrl.StartsWith("https://") && !string.IsNullOrEmpty(c.supabaseAnonKey)) Supabase = new SupabaseClient(c.supabaseUrl, c.supabaseAnonKey); }
+                if (!string.IsNullOrEmpty(c.supabaseUrl) && c.supabaseUrl.StartsWith("https://") && !string.IsNullOrEmpty(c.supabaseAnonKey)) Supabase = new SupabaseClient(c.supabaseUrl, c.supabaseAnonKey);
+            }
             catch (Exception e) { Debug.LogWarning("[TimeGate] runtime_config invalid: " + e.Message); }
         }
     }

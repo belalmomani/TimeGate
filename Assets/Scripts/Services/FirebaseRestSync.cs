@@ -43,8 +43,10 @@ namespace TimeGate.Services
         static string Friendly(long code, string body, string transport)
         {
             if (transport != null) return "network: " + transport;
-            if (body.Contains("EMAIL_EXISTS")) return "EMAIL_EXISTS"; if (body.Contains("INVALID_LOGIN_CREDENTIALS") || body.Contains("INVALID_PASSWORD") || body.Contains("EMAIL_NOT_FOUND")) return "INVALID_LOGIN";
-            if (body.Contains("WEAK_PASSWORD")) return "WEAK_PASSWORD"; if (body.Contains("OPERATION_NOT_ALLOWED")) return "Email/Password sign-in is not enabled in Firebase console";
+            if (body.Contains("EMAIL_EXISTS")) return "EMAIL_EXISTS";
+            if (body.Contains("INVALID_LOGIN_CREDENTIALS") || body.Contains("INVALID_PASSWORD") || body.Contains("EMAIL_NOT_FOUND")) return "INVALID_LOGIN";
+            if (body.Contains("WEAK_PASSWORD")) return "WEAK_PASSWORD";
+            if (body.Contains("OPERATION_NOT_ALLOWED")) return "Email/Password sign-in is not enabled in Firebase console";
             return "HTTP " + code;
         }
 
@@ -102,8 +104,11 @@ namespace TimeGate.Services
             var sb = new System.Text.StringBuilder("\"");
             foreach (char c in s)
             {
-                switch (c) { case '"': sb.Append("\\\""); break; case '\\': sb.Append("\\\\"); break; case '\n': sb.Append("\\n"); break; case '\r': sb.Append("\\r"); break; case '\t': sb.Append("\\t"); break;
-                    default: if (c < ' ') sb.Append("\\u" + ((int)c).ToString("x4")); else sb.Append(c); break; }
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break; case '\\': sb.Append("\\\\"); break; case '\n': sb.Append("\\n"); break; case '\r': sb.Append("\\r"); break; case '\t': sb.Append("\\t"); break;
+                    default: if (c < ' ') sb.Append("\\u" + ((int)c).ToString("x4")); else sb.Append(c); break;
+                }
             }
             return sb.Append('"').ToString();
         }

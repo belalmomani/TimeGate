@@ -9,9 +9,9 @@ namespace TimeGate.World
         {
             reduce = reduceEffects;
             var energy = Core.Palette.Energy;
-            var aura = Fx.Prim(PrimitiveType.Sphere, transform, Vector3.zero, new Vector3(0.9f, 1.5f, 0.9f), Fx.Additive(new Color(energy.r, energy.g, energy.b, 0.28f)), "Aura", false);
-            var core = Fx.Prim(PrimitiveType.Sphere, transform, new Vector3(0, 0.1f, 0), Vector3.one * 0.38f, Fx.Additive(new Color(0.9f, 1f, 1f, 0.9f)), "Core", false);
-            var head = Fx.Prim(PrimitiveType.Sphere, transform, new Vector3(0, 0.62f, 0), Vector3.one * 0.34f, Fx.Additive(new Color(energy.r, energy.g, energy.b, 0.45f)), "Head", false);
+            Fx.Prim(PrimitiveType.Sphere, transform, Vector3.zero, new Vector3(0.9f, 1.5f, 0.9f), Fx.Additive(new Color(energy.r, energy.g, energy.b, 0.28f)), "Aura", false);
+            Fx.Prim(PrimitiveType.Sphere, transform, new Vector3(0, 0.1f, 0), Vector3.one * 0.38f, Fx.Additive(new Color(0.9f, 1f, 1f, 0.9f)), "Core", false);
+            Fx.Prim(PrimitiveType.Sphere, transform, new Vector3(0, 0.62f, 0), Vector3.one * 0.34f, Fx.Additive(new Color(energy.r, energy.g, energy.b, 0.45f)), "Head", false);
             var h = GameObject.CreatePrimitive(PrimitiveType.Quad); h.name = "Halo"; Destroy(h.GetComponent<Collider>());
             h.transform.SetParent(transform, false); h.transform.localScale = Vector3.one * 4f;
             h.GetComponent<Renderer>().sharedMaterial = Fx.Additive(new Color(energy.r, energy.g, energy.b, 0.22f)); halo = h.transform;
