@@ -1,4 +1,12 @@
 # Changelog
+## 0.2.2 (versionCode 4)
+- Added manual Arabic shaping fallback (joined letters + visual ordering + own line wrapping). Automatic when the engine text server cannot shape; can be forced via Settings (AUTO/MANUAL/ENGINE).
+
+## 0.2.1 (versionCode 3)
+- Fix: Arabic text broken into single letters — small buttons no longer use word-wrap with shrink width; labels get a definite minimum width.
+- About screen now shows the active text server and a visual Arabic test line.
+- project.godot: text driver explicitly set to Advanced.
+
 ## 0.2.0 (versionCode 2) — Godot 4 port, NOT BUILT YET
 - Whole game ported from Unity to Godot 4 (GDScript): gate room + dice, flying spirit, travel (random/country/civilization/year), Petra + Jerash worlds, NPC chat, quests, achievements, save + merge, Firebase/Supabase/AI REST, ad policy + consent, AR/EN with RTL.
 - New CI: build-godot.yml (no license needed). Unity workflow is manual-only (archived).

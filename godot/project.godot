@@ -8,7 +8,7 @@ run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 config/quit_on_go_back=false
-config/version="0.2.0"
+config/version="0.2.2"
 
 [autoload]
 
@@ -25,6 +25,10 @@ window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[internationalization]
+
+rendering/text_driver="Advanced"
 
 [input_devices]
 

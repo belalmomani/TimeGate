@@ -28,6 +28,7 @@ func _defaults() -> Dictionary:
         "invertY": false,
         "reduceEffects": false,
         "quality": 1,
+        "arabicMode": 0,
     }
 
 
@@ -100,7 +101,7 @@ func merge_from(r: Dictionary) -> void:
     while data["visits"].size() > 200:
         data["visits"].pop_front()
     if str(r.get("updatedUtc", "")) > str(data.get("updatedUtc", "")):
-        for key in ["language", "sensitivity", "invertY", "reduceEffects", "quality", "volume", "lastSiteId"]:
+        for key in ["language", "sensitivity", "invertY", "reduceEffects", "quality", "volume", "arabicMode", "lastSiteId"]:
             if r.has(key):
                 data[key] = r[key]
     save()

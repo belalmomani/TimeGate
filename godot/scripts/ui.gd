@@ -5,6 +5,7 @@ const Pal = preload("res://scripts/pal.gd")
 const TouchState = preload("res://scripts/touch_state.gd")
 const Dialogue = preload("res://scripts/dialogue.gd")
 const Hud = preload("res://scripts/hud.gd")
+const Arabic = preload("res://scripts/arabic.gd")
 
 var app                    # main.gd instance
 var root: Control
@@ -17,6 +18,7 @@ var _font: FontFile
 var _period_year := 100
 var _confirm_delete := false
 var _sb_cache := {}
+var _wrap_w := 740.0   # pixel width used when wrapping manually shaped Arabic text
 
 
 func setup(app_ref) -> void:
@@ -67,22 +69,47 @@ func _sb(bg: Color, border: Color, radius: int = 16, width: int = 2) -> StyleBox
     return sb
 
 
-func label(text: String, size: int = 30, color: Color = Pal.TEXT) -> Label:
+func _manual() -> bool:
+    return Loc.is_rtl() and Arabic.active()
+
+
+# Pre-shapes Arabic when the engine cannot (otherwise returns the text unchanged). wrap_w: 0 = single line.
+func fx(text: String, size: int = 30, wrap_w: float = 0.0) -> String:
+    if not _manual():
+        return text
+    if wrap_w > 0.0:
+        return Arabic.wrapped(text, _font, size, wrap_w)
+    return Arabic.line(text)
+
+
+func label(text: String, size: int = 30, color: Color = Pal.TEXT, min_w: float = 160.0, wrap_w: float = -1.0) -> Label:
     var l := Label.new()
-    l.text = text
-    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    var ww := _wrap_w if wrap_w < 0.0 else wrap_w
+    if _manual():
+        l.text = Arabic.wrapped(text, _font, size, ww)
+        l.text_direction = Control.TEXT_DIRECTION_LTR
+        l.autowrap_mode = TextServer.AUTOWRAP_OFF
+    else:
+        l.text = text
+        l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    l.custom_minimum_size = Vector2(min_w, 0)
     l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     l.add_theme_font_size_override("font_size", size)
     l.add_theme_color_override("font_color", color)
     return l
 
 
-func btn(text: String, cb: Callable, primary: bool = true, enabled: bool = true) -> Button:
+func btn(text: String, cb: Callable, primary: bool = true, enabled: bool = true, wrap: bool = true) -> Button:
     var b := Button.new()
-    b.text = text
+    if _manual():
+        b.text = Arabic.line(text)
+        b.text_direction = Control.TEXT_DIRECTION_LTR
+    else:
+        b.text = text
     b.custom_minimum_size = Vector2(0, 72)
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.set("autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
+    if wrap and not _manual():
+        b.set("autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
     b.add_theme_font_size_override("font_size", 30)
     b.add_theme_color_override("font_color", Pal.TEXT)
     b.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -101,9 +128,10 @@ func btn(text: String, cb: Callable, primary: bool = true, enabled: bool = true)
 
 
 func small_btn(text: String, cb: Callable) -> Button:
-    var b := btn(text, cb, false)
+    var b := btn(text, cb, false, true, false)
     b.custom_minimum_size = Vector2(0, 56)
     b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    b.clip_text = false
     b.add_theme_font_size_override("font_size", 26)
     return b
 
@@ -124,6 +152,7 @@ func _clear_menu() -> void:
 func _new_panel(title: String, back: Callable) -> VBoxContainer:
     _clear_menu()
     _apply_direction()
+    _wrap_w = 740.0
     menu = Control.new()
     menu.set_anchors_preset(Control.PRESET_FULL_RECT)
     menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -402,6 +431,8 @@ func settings_screen() -> void:
     var qe := ["low", "med", "high"]
     var qi: int = clampi(int(d["quality"]), 0, 2)
     p.add_child(btn(Loc.t("quality") + ": " + (qa[qi] if Loc.is_rtl() else qe[qi]), _cycle_quality, false))
+    var am := ["AUTO", "MANUAL", "ENGINE"]
+    p.add_child(btn(Loc.t("arabicMode") + ": " + am[clampi(int(d.get("arabicMode", 0)), 0, 2)], _cycle_arabic, false))
     p.add_child(label(Loc.t("services"), 34, Pal.GOLD))
     for line in Svc.status_lines():
         p.add_child(label(str(line), 22))
@@ -421,6 +452,11 @@ func _adjust(key: String, delta: float, lo: float, hi: float) -> void:
 
 func _toggle(key: String) -> void:
     SaveStore.data[key] = not SaveStore.data[key]
+    _settings_changed()
+
+
+func _cycle_arabic() -> void:
+    SaveStore.data["arabicMode"] = (int(SaveStore.data.get("arabicMode", 0)) + 1) % 3
     _settings_changed()
 
 
@@ -478,10 +514,10 @@ func account_screen() -> void:
 
 
 func _sync(status: Label) -> void:
-    status.text = Loc.t("working")
+    status.text = fx(Loc.t("working"))
     var err: String = await Svc.sync_progress()
     if is_instance_valid(status):
-        status.text = Loc.t("ok") if err == "" else err
+        status.text = fx(Loc.t("ok")) if err == "" else err
 
 
 func _sign_out() -> void:
@@ -492,10 +528,10 @@ func _sign_out() -> void:
 func _delete_account(status: Label) -> void:
     if not _confirm_delete:
         _confirm_delete = true
-        status.text = Loc.t("confirmDel")
+        status.text = fx(Loc.t("confirmDel"))
         return
     _confirm_delete = false
-    status.text = Loc.t("working")
+    status.text = fx(Loc.t("working"))
     var err: String = await Svc.delete_account()
     if err == "":
         account_screen()
@@ -504,7 +540,7 @@ func _delete_account(status: Label) -> void:
 
 
 func _auth(status: Label, mail: String, pw: String, create: bool) -> void:
-    status.text = Loc.t("working")
+    status.text = fx(Loc.t("working"))
     var err: String = await Svc.sign_in(mail, pw, create)
     if err == "":
         account_screen()
@@ -515,6 +551,11 @@ func _auth(status: Label, mail: String, pw: String, create: bool) -> void:
 func about_screen() -> void:
     var p := _new_panel(Loc.t("about"), show_home)
     p.add_child(label("TimeGate v%s  (%s)" % [ProjectSettings.get_setting("application/config/version", "0.1.0"), "com.timegate.timetravel"], 26, Pal.ENERGY))
+    var ts := TextServerManager.get_primary_interface()
+    var shaping := ts.has_feature(TextServer.FEATURE_SHAPING)
+    var bidi := ts.has_feature(TextServer.FEATURE_BIDI_LAYOUT)
+    p.add_child(label("Text server: %s | shaping: %s | bidi: %s | manual Arabic: %s" % [ts.get_name(), str(shaping), str(bidi), str(_manual())], 22, Pal.ENERGY))
+    p.add_child(label("اختبار الحروف: سلام عليكم ورحمة الله", 34, Pal.GOLD))
     if Svc.supabase_enabled():
         var info := label("", 24, Pal.ENERGY)
         p.add_child(btn(Loc.t("updates"), _check_updates.bind(info), false))
@@ -523,7 +564,7 @@ func about_screen() -> void:
 
 
 func _check_updates(info: Label) -> void:
-    info.text = Loc.t("working")
+    info.text = fx(Loc.t("working"))
     var r: Dictionary = await Svc.supabase_published_packs()
     if is_instance_valid(info):
         info.text = str(r["text"])
@@ -568,6 +609,7 @@ func set_toast(s: String) -> void:
 func _make_popup(width: float, dim: float) -> VBoxContainer:
     if popup_open():
         popup.queue_free()
+    _wrap_w = width - 90.0
     popup = ColorRect.new()
     popup.color = Color(0, 0, 0, dim)
     popup.set_anchors_preset(Control.PRESET_FULL_RECT)

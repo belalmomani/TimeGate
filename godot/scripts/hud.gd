@@ -54,11 +54,11 @@ func setup(ui_ref) -> void:
     for b in [b1, b2, b3]:
         top.add_child(b)
         _blockers.append(b)
-    _quest = ui.label("", 26, Pal.GOLD)
+    _quest = ui.label("", 26, Pal.GOLD, 0.0, 0.0)
     _quest.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(_quest)
 
-    _toast = ui.label("", 34, Color(1, 1, 0.4))
+    _toast = ui.label("", 34, Color(1, 1, 0.4), 0.0, 0.0)
     _toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -108,7 +108,7 @@ func _add_hold(text: String, ax: float, ay: float, ox: float, oy: float, role: S
     var sb := _circle(Color(0.05, 0.2, 0.35, 0.55), Pal.GOLD, 55)
     sb.set_border_width_all(2)
     p.add_theme_stylebox_override("panel", sb)
-    var l: Label = ui.label(text, 48, Pal.TEXT)
+    var l: Label = ui.label(text, 48, Pal.TEXT, 0.0, 0.0)
     l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     l.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -123,16 +123,17 @@ func set_interact(label_text: String) -> void:
         _interact.visible = false
     else:
         _interact.visible = true
-        _interact.text = Loc.t("interact") + ": " + label_text
+        _interact.text = ui.fx(Loc.t("interact") + ": " + label_text, 30)
 
 
 func set_quest(s: String) -> void:
-    _quest.text = s
+    _quest.text = ui.fx(s, 26)
 
 
 func set_toast(s: String) -> void:
-    if _toast.text != s:
-        _toast.text = s
+    var shown: String = ui.fx(s, 34)
+    if _toast.text != shown:
+        _toast.text = shown
 
 
 func _input(event: InputEvent) -> void:

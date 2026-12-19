@@ -79,6 +79,7 @@ const S := {
     "ok": ["تم بنجاح", "Done"],
     "confirmDel": ["اضغط مرة أخرى للتأكيد: سيُحذف الحساب وبياناته السحابية نهائيًا.", "Press again to confirm: the account and its cloud data will be permanently deleted."],
     "updates": ["فحص تحديثات المحتوى", "Check content updates"],
+    "arabicMode": ["تشكيل الحروف العربية", "Arabic shaping"],
     "fictional": ["شخصية تخيلية", "fictional character"],
     "aiTag": ["ردّ مولَّد بالذكاء الاصطناعي — إعادة بناء وليس اقتباسًا تاريخيًا", "AI-generated — a reconstruction, not a historical quote"],
     "send": ["إرسال", "Send"],
