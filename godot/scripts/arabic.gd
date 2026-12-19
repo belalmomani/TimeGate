@@ -56,10 +56,11 @@ const LAM_ALEF := {
 const MIRROR := {"(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«"}
 
 
-# True when text should be pre-shaped by us (engine cannot shape, or forced in settings).
+# arabicMode: 0 = MANUAL (default: we shape the text ourselves), 1 = AUTO (manual only if the engine cannot shape),
+# 2 = ENGINE (trust the engine text server).
 static func active() -> bool:
     var mode := int(SaveStore.data.get("arabicMode", 0))
-    if mode == 1:
+    if mode == 0:
         return true
     if mode == 2:
         return false

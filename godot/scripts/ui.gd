@@ -228,6 +228,26 @@ func show_home() -> void:
     p.add_child(btn(Loc.t("account"), account_screen, false))
     p.add_child(btn(Loc.t("settings"), settings_screen, false))
     p.add_child(btn(Loc.t("about"), about_screen, false))
+    # Latin-only helpers: still readable if Arabic text ever renders badly.
+    var tools := HFlowContainer.new()
+    tools.alignment = FlowContainer.ALIGNMENT_CENTER
+    tools.add_child(small_btn("Language: " + ("EN" if Loc.is_rtl() else "AR"), _toggle_language_home))
+    var names := ["MANUAL", "AUTO", "ENGINE"]
+    tools.add_child(small_btn("Arabic fix: " + names[clampi(int(SaveStore.data.get("arabicMode", 0)), 0, 2)], _cycle_arabic_home))
+    p.add_child(tools)
+
+
+func _toggle_language_home() -> void:
+    Loc.lang = "en" if Loc.lang == "ar" else "ar"
+    SaveStore.data["language"] = Loc.lang
+    SaveStore.save()
+    show_home()
+
+
+func _cycle_arabic_home() -> void:
+    SaveStore.data["arabicMode"] = (int(SaveStore.data.get("arabicMode", 0)) + 1) % 3
+    SaveStore.save()
+    show_home()
 
 
 func random_screen() -> void:
@@ -431,7 +451,7 @@ func settings_screen() -> void:
     var qe := ["low", "med", "high"]
     var qi: int = clampi(int(d["quality"]), 0, 2)
     p.add_child(btn(Loc.t("quality") + ": " + (qa[qi] if Loc.is_rtl() else qe[qi]), _cycle_quality, false))
-    var am := ["AUTO", "MANUAL", "ENGINE"]
+    var am := ["MANUAL", "AUTO", "ENGINE"]
     p.add_child(btn(Loc.t("arabicMode") + ": " + am[clampi(int(d.get("arabicMode", 0)), 0, 2)], _cycle_arabic, false))
     p.add_child(label(Loc.t("services"), 34, Pal.GOLD))
     for line in Svc.status_lines():
@@ -551,6 +571,7 @@ func _auth(status: Label, mail: String, pw: String, create: bool) -> void:
 func about_screen() -> void:
     var p := _new_panel(Loc.t("about"), show_home)
     p.add_child(label("TimeGate v%s  (%s)" % [ProjectSettings.get_setting("application/config/version", "0.1.0"), "com.timegate.timetravel"], 26, Pal.ENERGY))
+    p.add_child(label("Arabic mode: %s" % ["MANUAL", "AUTO", "ENGINE"][clampi(int(SaveStore.data.get("arabicMode", 0)), 0, 2)], 22, Pal.ENERGY))
     var ts := TextServerManager.get_primary_interface()
     var shaping := ts.has_feature(TextServer.FEATURE_SHAPING)
     var bidi := ts.has_feature(TextServer.FEATURE_BIDI_LAYOUT)

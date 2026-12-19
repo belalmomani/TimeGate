@@ -1,4 +1,8 @@
 # Changelog
+## 0.2.3 (versionCode 5)
+- Manual Arabic shaping is now the DEFAULT (was auto). Home screen has Latin-only buttons: Language (EN/AR) and Arabic fix (MANUAL/AUTO/ENGINE), usable even if Arabic renders badly.
+- About shows the app version and the current Arabic mode.
+
 ## 0.2.2 (versionCode 4)
 - Added manual Arabic shaping fallback (joined letters + visual ordering + own line wrapping). Automatic when the engine text server cannot shape; can be forced via Settings (AUTO/MANUAL/ENGINE).
 
